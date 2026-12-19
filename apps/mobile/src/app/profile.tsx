@@ -1,4 +1,4 @@
-import { normalizePixKey, pixKeyType, type PixKeyType } from '@zeroazero/core';
+import { normalizePixKey, type PixKeyType } from '@zeroazero/core';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -49,26 +49,35 @@ export default function Profile() {
   const [error, setError] = useState('');
   const [pixType, setPixType] = useState<PixKeyType>('cpf');
   const [pixText, setPixText] = useState('');
-  const [pixSaved, setPixSaved] = useState<string | null>(null);
+  const [pixSaved, setPixSaved] = useState<Partial<Record<PixKeyType, string>>>({});
   const [pixMsg, setPixMsg] = useState('');
 
   // recarrega o plano ao voltar da tela de assinatura
   useFocusEffect(useCallback(() => { supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); }); }, []));
   useEffect(() => {
-    supabase.rpc('my_pix').then(({ data }) => { if (typeof data === 'string' && data) { setPixSaved(data); setPixType(pixKeyType(data)); setPixText(data); } });
+    supabase.rpc('my_pix_keys').then(({ data }) => {
+      const map: Partial<Record<PixKeyType, string>> = {};
+      for (const r of (Array.isArray(data) ? data : []) as { kind: PixKeyType; pix_key: string }[]) map[r.kind] = r.pix_key;
+      setPixSaved(map);
+      const first = (['cpf', 'phone', 'email', 'random'] as const).find((k) => map[k]);
+      if (first) { setPixType(first); setPixText(map[first]!); }
+    });
   }, []);
 
+  // cada aba mostra a chave guardada daquele tipo (ou vazio)
+  function pickPixType(k: PixKeyType) { setPixType(k); setPixText(pixSaved[k] ?? ''); setPixMsg(''); }
   async function savePix() {
     const key = normalizePixKey(pixType, pixText);
     if (!key) { setPixMsg(t('pixInvalid')); return; }
-    const { error: e } = await supabase.rpc('set_pix_key', { p_key: key });
+    const { error: e } = await supabase.rpc('set_pix_key', { p_kind: pixType, p_key: key });
     if (e) { setPixMsg(t('errGeneric')); return; }
-    setPixSaved(key); setPixText(key); setPixMsg(t('pixSaved'));
+    setPixSaved({ ...pixSaved, [pixType]: key }); setPixText(key); setPixMsg(t('pixSaved'));
   }
   async function removePix() {
-    const { error: e } = await supabase.rpc('set_pix_key', { p_key: '' });
+    const { error: e } = await supabase.rpc('set_pix_key', { p_kind: pixType, p_key: '' });
     if (e) { setPixMsg(t('errGeneric')); return; }
-    setPixSaved(null); setPixText(''); setPixMsg('');
+    const next = { ...pixSaved }; delete next[pixType];
+    setPixSaved(next); setPixText(''); setPixMsg('');
   }
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -138,13 +147,13 @@ export default function Profile() {
         <Text style={s.hint}>{t('pixDesc')}</Text>
         <View style={s.wrap}>
           {([['cpf', 'pixCpf'], ['phone', 'pixPhone'], ['email', 'pixEmail'], ['random', 'pixRandom']] as const).map(([k, label]) => (
-            <Pill key={k} label={t(label)} on={pixType === k} onPress={() => { setPixType(k); setPixMsg(''); }} />
+            <Pill key={k} label={`${pixSaved[k] ? '✓ ' : ''}${t(label)}`} on={pixType === k} onPress={() => pickPixType(k)} />
           ))}
         </View>
         <Field label="" placeholder={t('pixKeyPlaceholder')} value={pixText} onChangeText={(v: string) => { setPixText(v); setPixMsg(''); }} autoCapitalize="none" />
         <Pressable style={s.button} onPress={savePix}><Text style={s.buttonText}>{t('pixSave')}</Text></Pressable>
         {!!pixMsg && <Text style={pixMsg === t('pixSaved') ? s.hint : s.error}>{pixMsg}</Text>}
-        {pixSaved && <Pressable onPress={removePix}><Text style={[s.link, { paddingVertical: 0 }]}>{t('pixRemove')}</Text></Pressable>}
+        {!!pixSaved[pixType] && <Pressable onPress={removePix}><Text style={[s.link, { paddingVertical: 0 }]}>{t('pixRemove')}</Text></Pressable>}
       </Section>
 
       <View style={[s.card, { paddingVertical: 4 }]}>

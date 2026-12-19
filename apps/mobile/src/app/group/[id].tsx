@@ -70,6 +70,8 @@ export default function GroupScreen() {
   const [settling, setSettling] = useState(false);
   const [pixKeys, setPixKeys] = useState<Record<string, string>>({});
   const [pixOpen, setPixOpen] = useState<number | null>(null);
+  const [pixMulti, setPixMulti] = useState<Record<string, { kind: PixKeyType; key: string }[]>>({});
+  const [pixChoice, setPixChoice] = useState<Record<number, PixKeyType>>({});
   const [copied, setCopied] = useState('');
   const [acts, setActs] = useState<Act[] | null>(null);
   const [undo, setUndo] = useState<{ ids: string[]; label: string } | null>(null);
@@ -110,6 +112,13 @@ export default function GroupScreen() {
       const map: Record<string, string> = {};
       for (const r of (Array.isArray(data) ? data : []) as { member_id: string; pix_key: string }[]) map[r.member_id] = r.pix_key;
       setPixKeys(map);
+    });
+    supabase.rpc('group_pix_keys', { p_group: id }).then(({ data }) => {
+      const order: PixKeyType[] = ['cpf', 'phone', 'email', 'random'];
+      const map: Record<string, { kind: PixKeyType; key: string }[]> = {};
+      for (const r of (Array.isArray(data) ? data : []) as { member_id: string; kind: PixKeyType; pix_key: string }[]) (map[r.member_id] ??= []).push({ kind: r.kind, key: r.pix_key });
+      for (const k of Object.keys(map)) map[k]!.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+      setPixMulti(map);
     });
     if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
@@ -621,7 +630,9 @@ export default function GroupScreen() {
             </View>
           ))}
           {debts.map((d, i) => {
-            const key = pixKeys[d.to];
+            const keys = pixMulti[d.to] ?? [];
+            const chosen = keys.find((k) => k.kind === pixChoice[i]) ?? keys[0];
+            const key = chosen?.key;
             const canPix = currency === 'BRL' && !!key && d.from === me?.id;
             const code = canPix ? pixPayload({ key, amountMinor: d.amountMinor, name: nameOf(d.to) }) : '';
             return (
@@ -638,6 +649,16 @@ export default function GroupScreen() {
                 )}
                 {canPix && pixOpen === i && (
                   <View style={{ gap: 8 }}>
+                    {keys.length > 1 && (
+                      <>
+                        <Text style={s.hint}>{`${nameOf(d.to)} ${t('pixPickKey')}`}</Text>
+                        <View style={s.wrap}>
+                          {keys.map((k) => (
+                            <Pill key={k.kind} label={t(({ cpf: 'pixCpf', phone: 'pixPhone', email: 'pixEmail', random: 'pixRandom' } as const)[k.kind])} on={chosen?.kind === k.kind} onPress={() => setPixChoice({ ...pixChoice, [i]: k.kind })} />
+                          ))}
+                        </View>
+                      </>
+                    )}
                     <Text style={s.hint}>{`${t('pixKeyOf')} ${nameOf(d.to)}: ${key}`}</Text>
                     <Pressable style={s.button} onPress={() => copy(`c${i}`, code)}><Text style={s.buttonText}>{copied === `c${i}` ? t('pixCopied') : t('pixCopyCode')}</Text></Pressable>
                     <Pressable onPress={() => copy(`k${i}`, key)}><Text style={s.link}>{copied === `k${i}` ? t('pixCopied') : t('pixCopyKey')}</Text></Pressable>
