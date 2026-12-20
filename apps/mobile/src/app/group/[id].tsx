@@ -244,6 +244,9 @@ export default function GroupScreen() {
     setBackupMsg(t('backupDone'));
   }
 
+  async function shareCodeOnly() {
+    try { await Share.share({ message: `${t('inviteMsgCode')} ${prettyCode(inviteCode)}` }); } catch { /* cancelou */ }
+  }
   async function shareInvite() {
     try { await Share.share({ message: `${t('inviteMsg')} ${prettyCode(inviteCode)}\n${t('inviteLinkMsg')} ${inviteLink(inviteCode)}` }); } catch { /* cancelou */ }
   }
@@ -911,7 +914,13 @@ export default function GroupScreen() {
               <Text selectable style={s.code}>{prettyCode(inviteCode)}</Text>
               <Text style={s.hint}>{t('inviteValid')}</Text>
               <Pressable style={[s.button, { marginTop: 10 }]} onPress={shareInvite}><Text style={s.buttonText}>{t('inviteShare')}</Text></Pressable>
-              <Pressable onPress={() => copy('invite', inviteLink(inviteCode))}><Text style={s.link}>{copied === 'invite' ? t('pixCopied') : t('inviteCopyLink')}</Text></Pressable>
+              <Text style={[s.hint, { textAlign: 'center' }]}>{t('inviteShareHint')}</Text>
+              <Pressable style={[s.button, { marginTop: 6 }]} onPress={shareCodeOnly}><Text style={s.buttonText}>{t('inviteShareCode')}</Text></Pressable>
+              <Text style={[s.hint, { textAlign: 'center' }]}>{t('inviteShareCodeHint')}</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 22 }}>
+                <Pressable onPress={() => copy('invite', inviteLink(inviteCode))}><Text style={s.link}>{copied === 'invite' ? t('pixCopied') : t('inviteCopyLink')}</Text></Pressable>
+                <Pressable onPress={() => copy('invitecode', prettyCode(inviteCode))}><Text style={s.link}>{copied === 'invitecode' ? t('pixCopied') : t('inviteCopyCode')}</Text></Pressable>
+              </View>
             </View>
           )}
           <View style={{ height: 80 }} />
