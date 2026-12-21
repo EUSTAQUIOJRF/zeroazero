@@ -2,7 +2,8 @@
   publish = "."
   # Só publica quando algo dentro de site/ mudou (cada deploy em produção gasta 15 créditos do plano grátis).
   # Se o comando sair com 0 (nada mudou), o Netlify pula o deploy.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # `:/site` aponta para a pasta site/ a partir da raiz do repositório, não importa de onde o Netlify rode o comando.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- :/site"
 [[headers]]
   for = "/.well-known/*"
   [headers.values]
