@@ -5,7 +5,7 @@ Fluxo: app (react-native-purchases) → loja (Apple/Google) → RevenueCat → w
 O id do usuário do Supabase é o "App User ID" no RevenueCat (o app chama `configure({appUserID})`).
 
 ## Passos
-1. App Store Connect: acordo "Aplicativos Pagos" + banco/impostos; app com bundle `br.app.zeroazero`; grupo de assinatura `0a0 Premium` com `premium_mensal` (R$ 6,99 no Brasil; US$ 1,99 nos EUA e no resto do mundo) e `premium_anual` (R$ 69,90 no Brasil; US$ 14,99 nos EUA e no resto do mundo). Se a Apple não tiver o valor exato, usar o mais próximo.
+1. App Store Connect: acordo "Aplicativos Pagos" + banco/impostos; app com bundle `br.app.zeroazero`; grupo de assinatura `0a0 Premium` com `premium_mensal` (R$ 6,99 no Brasil; US$ 1,99 nos EUA e no resto do mundo) e `premium_anual` (R$ 59,90 no Brasil; US$ 14,99 nos EUA e no resto do mundo). Valores oficiais confirmados na App Store Connect.
 2. RevenueCat: projeto, app iOS, chave "In-App Purchase" da Apple; produtos importados; entitlement **`premium`** com os dois produtos; offering **default** (current) com pacotes Monthly e Annual.
 3. Supabase: rodar `supabase/migrations/0016_assinaturas.sql` (SQL Editor, só esse arquivo).
 4. Supabase > Edge Functions > nova função `revenuecat-webhook`: colar `supabase/functions/revenuecat-webhook/index.ts`; **desligar "Verify JWT"**; criar o segredo `REVENUECAT_WEBHOOK_AUTH` (um texto longo e aleatório).

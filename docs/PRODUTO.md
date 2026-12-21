@@ -16,7 +16,7 @@
 - ✅ **Idiomas:** português do Brasil e inglês.
 - ✅ **Cobrança:** planos **mensal e anual**.
 - ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
-- ✅ **Preço (revisado em 20/12/2026):** **R$ 6,99 por mês** e **R$ 69,90 por ano**; nos EUA e no resto do mundo **US$ 1,99 por mês** e **US$ 14,99 por ano** (o Brasil tem preço próprio em reais). Se a Apple não tiver o valor exato, usa-se o ponto de preço mais próximo.
+- ✅ **Preço (revisado em 20/12/2026):** **R$ 6,99 por mês** e **R$ 59,90 por ano** (valores oficiais confirmados na App Store Connect); nos EUA e no resto do mundo **US$ 1,99 por mês** e **US$ 14,99 por ano** (o Brasil tem preço próprio em reais). Se a Apple não tiver o valor exato, usa-se o ponto de preço mais próximo.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
 - ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `br.app.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
@@ -125,16 +125,16 @@ O que o Splitwise Pro oferece, segundo a descrição deles na loja: (1) recibos 
 | Plano | Splitwise Brasil | DIVIDE | Diferença |
 |---|---|---|---|
 | Mensal | R$ 9,90 | **R$ 6,99** | cerca de 29% menor |
-| Anual | R$ 99,90 | **R$ 69,90** | cerca de 30% menor. Equivale a R$ 5,83 por mês |
+| Anual | R$ 99,90 | **R$ 59,90** | cerca de 40% menor. Equivale a R$ 4,99 por mês |
 
-Em dólar (EUA e resto do mundo): **US$ 1,99 por mês** e **US$ 14,99 por ano**. O anual equivale a 10 meses de mensalidade em reais (desconto de uns 17%) e a 7,5 meses em dólar (uns 37%). Aumento de preço exige consentimento de quem já assina; redução é livre. Históricos: R$ 6,90/R$ 69,90 (inicial) e R$ 49,99/US$ 10,99 (proposta descartada em 20/12/2026). 💡 Teste grátis de 7 dias no anual é opcional.
+Em dólar (EUA e resto do mundo): **US$ 1,99 por mês** e **US$ 14,99 por ano**. O anual equivale a 8,6 meses de mensalidade em reais (desconto de uns 29%) e a 7,5 meses em dólar (uns 37%). Aumento de preço exige consentimento de quem já assina; redução é livre. Históricos: R$ 6,90/R$ 69,90 (inicial), R$ 69,90 (anual BRL, trocado por R$ 59,90 por ser o ponto de preço da Apple) e R$ 49,99/US$ 10,99 (proposta descartada em 20/12/2026). 💡 Teste grátis de 7 dias no anual é opcional.
 
 **Itens do Splitwise Pro que têm custo recorrente** (leitura de recibo por foto com OCR, recibos na nuvem, câmbio pago): ✅ ficam **fora do início**. Entram só quando a receita cobrir o custo, com limite de espaço por usuário. Até lá:
 - **Câmbio:** usar uma API gratuita e confirmar os termos de uso comercial. Se não permitir, trocar por provedor pago no momento do lançamento.
 - **Fotos de comprovante:** sem armazenamento próprio no início. Se entrar antes, usar o espaço gratuito do Supabase Storage (1 GB no plano grátis, conferir) com compressão da foto.
 - **Backup/exportação:** arquivo gerado no aparelho, sem custo de servidor.
 
-- Descontando a comissão das lojas (seção abaixo), R$ 69,90 por ano rende cerca de R$ 59 líquidos na Apple (com comissão de 15%) antes de impostos.
+- Descontando a comissão das lojas (seção abaixo), R$ 59,90 por ano rende cerca de R$ 51 líquidos na Apple (com comissão de 15%) antes de impostos.
 
 ### Comissão das lojas
 
@@ -297,7 +297,7 @@ Cada fase só termina quando o critério de pronto for atendido. O app nasce par
 
 ## 11. Perguntas em aberto
 
-Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login por código de e-mail, convidados, idiomas, preço (revisado depois: R$ 6,99/mês e R$ 69,90/ano; US$ 1,99/mês e US$ 14,99/ano), armazenamento sem custo inicial e migração. Ficam:
+Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login por código de e-mail, convidados, idiomas, preço (revisado depois: R$ 6,99/mês e R$ 59,90/ano; US$ 1,99/mês e US$ 14,99/ano), armazenamento sem custo inicial e migração. Ficam:
 
 1. **Nome DIVIDE:** pesquisar no INPI (classes 9, 36, 42, 35), nas lojas, domínios e redes. Decidir depois do resultado.
 2. **Logomarca:** escolher entre A, B e C (seção 9).
