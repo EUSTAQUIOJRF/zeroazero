@@ -16,7 +16,7 @@
 - ✅ **Idiomas:** português do Brasil e inglês.
 - ✅ **Cobrança:** planos **mensal e anual**.
 - ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
-- ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
+- ✅ **Preço (revisado em 20/12/2026):** **R$ 6,99 por mês** e **R$ 49,99 por ano**; nos EUA **US$ 1,49 por mês** e **US$ 10,99 por ano**. Se a Apple não tiver o valor exato, usa-se o ponto de preço mais próximo.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
 - ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `br.app.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
@@ -124,17 +124,17 @@ O que o Splitwise Pro oferece, segundo a descrição deles na loja: (1) recibos 
 
 | Plano | Splitwise Brasil | DIVIDE | Diferença |
 |---|---|---|---|
-| Mensal | R$ 9,90 | **R$ 6,90** | cerca de 30% menor |
-| Anual | R$ 99,90 | **R$ 69,90** | cerca de 30% menor. Equivale a R$ 5,83 por mês |
+| Mensal | R$ 9,90 | **R$ 6,99** | cerca de 29% menor |
+| Anual | R$ 99,90 | **R$ 49,99** | cerca de 50% menor. Equivale a R$ 4,17 por mês |
 
-O anual dá cerca de 15% de desconto sobre 12 meses mensais (R$ 82,80). 💡 Teste grátis de 7 dias no anual é opcional.
+Em dólar: **US$ 1,49 por mês** e **US$ 10,99 por ano**. O anual equivale a cerca de 7,2 meses (BRL) e 7,4 meses (USD) de mensalidade, ou seja, desconto de uns 40% sobre 12 meses mensais (R$ 83,88). O desconto grande empurra para o anual (menos cancelamento e menos cobranças). Se achar excessivo, o anual pode subir depois (ex.: R$ 59,90); aumento exige consentimento de quem já assina. Valor anterior: R$ 6,90 e R$ 69,90. 💡 Teste grátis de 7 dias no anual é opcional.
 
 **Itens do Splitwise Pro que têm custo recorrente** (leitura de recibo por foto com OCR, recibos na nuvem, câmbio pago): ✅ ficam **fora do início**. Entram só quando a receita cobrir o custo, com limite de espaço por usuário. Até lá:
 - **Câmbio:** usar uma API gratuita e confirmar os termos de uso comercial. Se não permitir, trocar por provedor pago no momento do lançamento.
 - **Fotos de comprovante:** sem armazenamento próprio no início. Se entrar antes, usar o espaço gratuito do Supabase Storage (1 GB no plano grátis, conferir) com compressão da foto.
 - **Backup/exportação:** arquivo gerado no aparelho, sem custo de servidor.
 
-- Descontando a comissão das lojas (seção abaixo), R$ 69,90 por ano rende cerca de R$ 59 líquidos na Apple antes de impostos.
+- Descontando a comissão das lojas (seção abaixo), R$ 49,99 por ano rende cerca de R$ 42 líquidos na Apple (com comissão de 15%) antes de impostos.
 
 ### Comissão das lojas
 
@@ -297,7 +297,7 @@ Cada fase só termina quando o critério de pronto for atendido. O app nasce par
 
 ## 11. Perguntas em aberto
 
-Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login por código de e-mail, convidados, idiomas, preço (R$ 6,90 e R$ 69,90), armazenamento sem custo inicial e migração. Ficam:
+Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login por código de e-mail, convidados, idiomas, preço (revisado depois para R$ 6,99 e R$ 49,99), armazenamento sem custo inicial e migração. Ficam:
 
 1. **Nome DIVIDE:** pesquisar no INPI (classes 9, 36, 42, 35), nas lojas, domínios e redes. Decidir depois do resultado.
 2. **Logomarca:** escolher entre A, B e C (seção 9).
