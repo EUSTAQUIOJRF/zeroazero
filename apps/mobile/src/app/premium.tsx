@@ -69,7 +69,7 @@ export default function Premium() {
   const monthly = plans?.find((p) => p.id === 'monthly');
   const annual = plans?.find((p) => p.id === 'annual');
   const savePct = monthly && annual ? Math.round((1 - annual.price / (monthly.price * 12)) * 100) : 0;
-  const benefits = ['premB1', 'premB2', 'premB3', 'premB4', 'premB5'] as const;
+  const benefits = ['premB1', 'premB2', 'premB3', 'premB4', 'premB5', 'premB6', 'premB7'] as const;
 
   return (
     <Screen>
