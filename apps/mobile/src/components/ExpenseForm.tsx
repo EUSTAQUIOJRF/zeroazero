@@ -1,4 +1,4 @@
-import { apportion, convertScaled, installmentDates, parseRate, rateFromScaled, splitExact, splitPercent } from '@zeroazero/core';
+import { apportion, convertScaled, installmentDates, parseRate, rateFromScaled, splitExact, splitPercent, type RecurringFrequency } from '@zeroazero/core';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -20,6 +20,8 @@ export type DraftRow = { amount_minor: number; amount_base_minor: number; spent_
 export type ExpenseDraft = {
   description: string; notes: string; paidBy: string; categoryId: string | null;
   currency: string; rate: number; rows: DraftRow[];
+  /** Se preenchido, vira uma despesa recorrente (modelo no servidor) em vez de uma despesa avulsa. */
+  repeat?: RecurringFrequency;
 };
 /** Despesa existente, para editar: `amountMinor` na moeda dela, `baseMinor` e `shares` na moeda do grupo. */
 export type FormInitial = {
@@ -91,6 +93,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   const [rateBusy, setRateBusy] = useState(false);
   const rateManual = useRef(!!initial && initial.currency !== currency);
   const [installOn, setInstallOn] = useState(false);
+  const [repeat, setRepeat] = useState<RecurringFrequency | null>(null);
   const [installText, setInstallText] = useState('2');
   const foreign = curCode !== currency;
 
@@ -213,10 +216,11 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   async function submit() {
     setError('');
     if (!desc.trim()) { setError(t('errNeedDesc')); return; }
+    if (repeat && foreign) { setError(t('errRecurringBase')); return; }
     const b = buildRows();
     if (!b.ok) { setError(b.error); return; }
     setBusy(true);
-    const err = await onSubmit({ description: desc.trim(), notes: notes.trim(), paidBy: payer, categoryId, currency: curCode, rate: b.rate, rows: b.rows });
+    const err = await onSubmit({ description: desc.trim(), notes: notes.trim(), paidBy: payer, categoryId, currency: curCode, rate: b.rate, rows: b.rows, ...(repeat ? { repeat } : {}) });
     setBusy(false);
     if (err) setError(err);
   }
@@ -310,8 +314,20 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
         <>
           <View style={s.wrap}>
             <Pill label={!premium ? `🔒 ${t('installments')}` : t('installments')} on={installOn}
-              onPress={() => { if (!premium) { setError(t('errPremium')); return; } setError(''); setInstallOn((v) => !v); }} />
+              onPress={() => { if (!premium) { setError(t('errPremium')); return; } setError(''); setRepeat(null); setInstallOn((v) => !v); }} />
+            <Pill label={!premium ? `🔒 🔁 ${t('repeat')}` : `🔁 ${t('repeat')}`} on={repeat !== null}
+              onPress={() => { if (!premium) { setError(t('errPremium')); return; } setError(''); setInstallOn(false); setRepeat((v) => (v ? null : 'monthly')); }} />
           </View>
+          {repeat && (
+            <View style={s.card}>
+              <View style={s.wrap}>
+                <Pill label={t('repeatWeekly')} on={repeat === 'weekly'} onPress={() => setRepeat('weekly')} />
+                <Pill label={t('repeatMonthly')} on={repeat === 'monthly'} onPress={() => setRepeat('monthly')} />
+                <Pill label={t('repeatYearly')} on={repeat === 'yearly'} onPress={() => setRepeat('yearly')} />
+              </View>
+              <Text style={s.hint}>{t('repeatHint')}</Text>
+            </View>
+          )}
           {installOn && (
             <View style={s.card}>
               <Field label={t('installmentsCount')} hint={t('installmentsHint')} keyboardType="number-pad" maxLength={2} value={installText} onChangeText={(v) => setInstallText(v.replace(/[^0-9]/g, ''))} />

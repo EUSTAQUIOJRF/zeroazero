@@ -1,4 +1,4 @@
-import { normalizePixKey, pixKeyType, pixPayload, simplifyDebts, type PixKeyType } from '@zeroazero/core';
+import { normalizePixKey, pixKeyType, pixPayload, simplifyDebts, type PixKeyType, buildGroupCsv, recurringDate, type RecurringFrequency } from '@zeroazero/core';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,14 +11,14 @@ import { Dropdown, type DropdownOption } from '@/components/Dropdown';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
-import { deliverBackup } from '@/lib/backup';
+import { deliverBackup, deliverCsv } from '@/lib/backup';
 import { categoryUi } from '@/lib/categories';
 import { inviteLink, prettyCode } from '@/lib/invite';
 import { fmt, formatDate, monthLabel, todayLocal } from '@/lib/money';
 import { useLang } from '@/lib/lang';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { t, type Key } from '@/lib/i18n';
+import { getLang, t, type Key } from '@/lib/i18n';
 import { useTheme, useUi } from '@/lib/theme';
 
 type Member = { id: string; display_name: string; user_id: string | null; role: string };
@@ -27,8 +27,9 @@ type Expense = {
   id: string; description: string; amount_minor: number; amount_base_minor: number;
   paid_by: string; spent_on: string; created_at: string; category_id: string | null; notes: string; version: number;
   currency: string; rate: number; series_id: string | null; series_index: number | null; series_total: number | null;
-  expense_shares: Share_[];
+  expense_shares: Share_[]; recurring_id: string | null;
 };
+type Recurring = { id: string; description: string; amount_minor: number; frequency: RecurringFrequency; start_date: string; end_date: string | null; done: number; active: boolean };
 type Category = { id: string; name: string; emoji: string | null };
 type Settlement = { id: string; from_member: string; to_member: string; amount_base_minor: number; settled_on: string; created_at: string };
 type Balance = { member_id: string; net_minor: number };
@@ -69,6 +70,8 @@ export default function GroupScreen() {
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [settling, setSettling] = useState(false);
   const [pixKeys, setPixKeys] = useState<Record<string, string>>({});
+  const [recurring, setRecurring] = useState<Recurring[]>([]);
+  const [delAsk, setDelAsk] = useState<string | null>(null);
   const [pixOpen, setPixOpen] = useState<number | null>(null);
   const [pixMulti, setPixMulti] = useState<Record<string, { kind: PixKeyType; key: string }[]>>({});
   const [pixChoice, setPixChoice] = useState<Record<number, PixKeyType>>({});
@@ -101,7 +104,7 @@ export default function GroupScreen() {
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
       supabase.from('group_members').select('id,display_name,user_id,role').eq('group_id', id).order('seq'),
       supabase.from('expenses')
-        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,currency,rate,series_id,series_index,series_total,expense_shares(member_id,share_base_minor)')
+        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,currency,rate,series_id,series_index,series_total,recurring_id,expense_shares(member_id,share_base_minor)')
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
       supabase.rpc('get_balances', { p_group: id }),
       supabase.from('categories').select('id,name,emoji').eq('group_id', id),
@@ -113,6 +116,7 @@ export default function GroupScreen() {
       for (const r of (Array.isArray(data) ? data : []) as { member_id: string; pix_key: string }[]) map[r.member_id] = r.pix_key;
       setPixKeys(map);
     });
+    supabase.from('recurring_expenses').select('id,description,amount_minor,frequency,start_date,end_date,done,active').eq('group_id', id).is('deleted_at', null).order('created_at').then(({ data }) => setRecurring((data as Recurring[] | null) ?? []));
     supabase.rpc('group_pix_keys', { p_group: id }).then(({ data }) => {
       const order: PixKeyType[] = ['cpf', 'phone', 'email', 'random'];
       const map: Record<string, { kind: PixKeyType; key: string }[]> = {};
@@ -146,6 +150,17 @@ export default function GroupScreen() {
   }
 
   async function submitExpense(d: ExpenseDraft): Promise<string> {
+    if (d.repeat && !editing) {
+      const row = d.rows[0]!;
+      const { error: re } = await supabase.rpc('create_recurring', {
+        p_group: id, p_paid_by: d.paidBy, p_description: d.description, p_amount_minor: row.amount_minor, p_category: d.categoryId,
+        p_notes: d.notes, p_weights: row.shares.map((x) => ({ member_id: x.member_id, weight: x.share_base_minor })),
+        p_frequency: d.repeat, p_start: row.spent_on, p_end: null,
+      });
+      if (re) return t(errorKey(re.message));
+      setAdding(false); setTab('expenses'); load();
+      return '';
+    }
     const { error: e } = editing
       ? await supabase.rpc('update_expense', {
           p_id: editing.id, p_expected_version: editing.version, p_paid_by: d.paidBy, p_description: d.description,
@@ -242,6 +257,37 @@ export default function GroupScreen() {
       members, categories, expenses, settlements,
     });
     setBackupMsg(t('backupDone'));
+  }
+
+  async function exportCsv() {
+    setBackupMsg('');
+    if (usage?.plan !== 'premium') { setBackupMsg(t('csvPremium')); return; }
+    if (expenses.length === 0 && settlements.length === 0) { setBackupMsg(t('csvEmpty')); return; }
+    const csv = buildGroupCsv({
+      lang: getLang() === 'pt-BR' ? 'pt-BR' : 'en', baseCurrency: currency,
+      members: members.map((m) => ({ id: m.id, name: m.display_name })),
+      categories: categories.map((c) => ({ id: c.id, name: c.name })),
+      expenses: expenses.map((e) => ({
+        description: e.description, spent_on: e.spent_on, paid_by: e.paid_by, category_id: e.category_id, notes: e.notes,
+        amount_minor: e.amount_minor, amount_base_minor: e.amount_base_minor, currency: e.currency,
+        series_index: e.series_index, series_total: e.series_total, recurring_id: e.recurring_id,
+        shares: e.expense_shares,
+      })),
+      settlements: settlements.map((x) => ({ settled_on: x.settled_on, from_member: x.from_member, to_member: x.to_member, amount_base_minor: x.amount_base_minor })),
+    });
+    await deliverCsv(`0a0-${name.replace(/[^A-Za-z0-9]+/g, '-')}-${todayLocal()}.csv`, csv);
+    setBackupMsg(t('csvDone'));
+  }
+
+  async function toggleRecurring(r: Recurring) {
+    const { error: e } = await supabase.rpc('set_recurring_active', { p_id: r.id, p_active: !r.active });
+    if (e) setError(t(errorKey(e.message))); else load();
+  }
+  async function deleteRecurring(r: Recurring) {
+    if (delAsk !== r.id) { setDelAsk(r.id); return; }
+    setDelAsk(null);
+    const { error: e } = await supabase.rpc('delete_recurring', { p_id: r.id });
+    if (e) setError(t(errorKey(e.message))); else load();
   }
 
   async function shareCodeOnly() {
@@ -605,7 +651,7 @@ export default function GroupScreen() {
                   <Pressable key={x.id} style={[s.card, s.row]} onPress={() => { setError(''); setConfirmDel(false); setDetail(x); }}>
                     <View style={s.tile}><Text style={{ fontSize: 22 }}>{cat.emoji}</Text></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={s.cardTitle} numberOfLines={1}>{x.series_total && x.series_total > 1 ? `${x.description}  ${x.series_index}/${x.series_total}` : x.description}</Text>
+                      <Text style={s.cardTitle} numberOfLines={1}>{`${x.recurring_id ? '🔁 ' : ''}${x.series_total && x.series_total > 1 ? `${x.description}  ${x.series_index}/${x.series_total}` : x.description}`}</Text>
                       <Text style={s.cardSub} numberOfLines={1}>{`${formatDate(x.spent_on).slice(0, 5)} · ${nameOf(x.paid_by)} · ${fmt(Number(x.amount_minor), x.currency)}${x.currency !== currency ? ` ≈ ${fmt(Number(x.amount_base_minor), currency)}` : ''}`}</Text>
                       {!!x.notes && <Text style={[s.hint, { fontSize: 12 }]} numberOfLines={1}>{x.notes}</Text>}
                     </View>
@@ -901,7 +947,32 @@ export default function GroupScreen() {
           <Text style={s.h2}>{t('backupExport')}</Text>
           <Text style={s.hint}>{t('backupHelp')}</Text>
           <Pressable style={[s.button, usage?.plan !== 'premium' && { opacity: 0.7 }]} onPress={exportBackup}><Text style={s.buttonText}>{`${usage?.plan !== 'premium' ? '🔒 ' : ''}${t('backupExport')}`}</Text></Pressable>
+          <Pressable style={[s.button, usage?.plan !== 'premium' && { opacity: 0.7 }]} onPress={exportCsv}><Text style={s.buttonText}>{`${usage?.plan !== 'premium' ? '🔒 ' : ''}${t('csvExport')}`}</Text></Pressable>
           {!!backupMsg && <Text style={s.hint}>{backupMsg}</Text>}
+
+          {recurring.length > 0 && (
+            <>
+              <Text style={s.h2}>{t('recurringTitle')}</Text>
+              {recurring.map((r) => {
+                const next = recurringDate(r.start_date, r.frequency, r.done);
+                const freq = r.frequency === 'weekly' ? t('repeatWeekly') : r.frequency === 'monthly' ? t('repeatMonthly') : t('repeatYearly');
+                return (
+                  <View key={r.id} style={[s.card, { gap: 6 }]}>
+                    <View style={s.between}>
+                      <Text style={[s.cardTitle, { flex: 1 }]} numberOfLines={1}>{`🔁 ${r.description}`}</Text>
+                      <Text style={s.text}>{fmt(r.amount_minor, currency)}</Text>
+                    </View>
+                    <Text style={s.hint}>{`${freq} · ${r.active ? `${t('recurringNext')}: ${formatDate(next)}` : t('recurringPaused')}`}</Text>
+                    <View style={s.wrap}>
+                      <Pill label={r.active ? t('recurringPause') : t('recurringResume')} onPress={() => toggleRecurring(r)} />
+                      <Pill amber={delAsk === r.id} label={delAsk === r.id ? t('recurringConfirm') : t('recurringDelete')} onPress={() => deleteRecurring(r)} />
+                    </View>
+                  </View>
+                );
+              })}
+              <Text style={s.hint}>{t('recurringHelp')}</Text>
+            </>
+          )}
 
           <Text style={s.h2}>{t('invite')}</Text>
           {!inviteCode ? (
