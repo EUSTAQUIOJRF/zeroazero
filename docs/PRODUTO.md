@@ -16,7 +16,7 @@
 - ✅ **Idiomas:** português do Brasil e inglês.
 - ✅ **Cobrança:** planos **mensal e anual**.
 - ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
-- ✅ **Preço (revisado em 20/12/2026):** **R$ 6,99 por mês** e **R$ 49,99 por ano**; nos EUA **US$ 1,49 por mês** e **US$ 10,99 por ano**. Se a Apple não tiver o valor exato, usa-se o ponto de preço mais próximo.
+- ✅ **Preço (revisado em 20/12/2026):** **R$ 6,99 por mês** e **R$ 49,99 por ano**; nos EUA e no resto do mundo **US$ 1,99 por mês** e **US$ 10,99 por ano** (o Brasil tem preço próprio em reais). Se a Apple não tiver o valor exato, usa-se o ponto de preço mais próximo.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
 - ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `br.app.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
@@ -127,7 +127,7 @@ O que o Splitwise Pro oferece, segundo a descrição deles na loja: (1) recibos 
 | Mensal | R$ 9,90 | **R$ 6,99** | cerca de 29% menor |
 | Anual | R$ 99,90 | **R$ 49,99** | cerca de 50% menor. Equivale a R$ 4,17 por mês |
 
-Em dólar: **US$ 1,49 por mês** e **US$ 10,99 por ano**. O anual equivale a cerca de 7,2 meses (BRL) e 7,4 meses (USD) de mensalidade, ou seja, desconto de uns 40% sobre 12 meses mensais (R$ 83,88). O desconto grande empurra para o anual (menos cancelamento e menos cobranças). Se achar excessivo, o anual pode subir depois (ex.: R$ 59,90); aumento exige consentimento de quem já assina. Valor anterior: R$ 6,90 e R$ 69,90. 💡 Teste grátis de 7 dias no anual é opcional.
+Em dólar (EUA e resto do mundo): **US$ 1,99 por mês** e **US$ 10,99 por ano**. O anual equivale a cerca de 7,2 meses (BRL) e 5,5 meses (USD) de mensalidade, ou seja, desconto de uns 40% (BRL) e 54% (USD) sobre 12 meses mensais. O valor do anual em dólar pode ser revisto (ex.: US$ 14,99) se o desconto parecer excessivo. O desconto grande empurra para o anual (menos cancelamento e menos cobranças). Se achar excessivo, o anual pode subir depois (ex.: R$ 59,90); aumento exige consentimento de quem já assina. Valor anterior: R$ 6,90 e R$ 69,90. 💡 Teste grátis de 7 dias no anual é opcional.
 
 **Itens do Splitwise Pro que têm custo recorrente** (leitura de recibo por foto com OCR, recibos na nuvem, câmbio pago): ✅ ficam **fora do início**. Entram só quando a receita cobrir o custo, com limite de espaço por usuário. Até lá:
 - **Câmbio:** usar uma API gratuita e confirmar os termos de uso comercial. Se não permitir, trocar por provedor pago no momento do lançamento.
