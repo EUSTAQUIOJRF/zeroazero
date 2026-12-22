@@ -5,8 +5,8 @@ import { Platform } from 'react-native';
 const KEY = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY
   : Platform.OS === 'android' ? process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY : undefined;
 
-// react-native-purchases fixado em 12.0.0: o CocoaPods trunk ficou somente-leitura em 2/12/2026, e as versões
-// mais novas do SDK dependem de pods publicados depois disso (o build do iOS falhava em "Install pods").
+// react-native-purchases fixado em 11.1.1 (pod PurchasesHybridCommon 20.16.0, que existe no CocoaPods). O trunk ficou somente-leitura em 2/12/2026 e as séries
+// 12.x dependem de pods 21.x que não estão lá (o build do iOS falhava em "Install pods").
 const SDK_INSTALLED = true;
 
 export const purchasesEnabled = SDK_INSTALLED && !!KEY && Platform.OS !== 'web';
