@@ -46,6 +46,12 @@
         "projectId": "8c920271-af63-471c-8ee6-e00bc53c0dfa"
       }
     },
-    "owner": "eustaquiojrf"
+    "owner": "eustaquiojrf",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8c920271-af63-471c-8ee6-e00bc53c0dfa"
+    }
   }
 }
