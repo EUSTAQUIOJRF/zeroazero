@@ -1,8 +1,8 @@
 # Publica uma atualização pelo ar (OTA) a cada push na main.
-# Chega aos aparelhos com um build "preview" instalado (canal preview -> branch preview).
+# Chega aos aparelhos com um build de produção (TestFlight/loja) (canal production -> branch production).
 # Só serve para mudanças de JavaScript/telas/textos. Mudança nativa (nova biblioteca, permissões,
 # ícone, app.json nativo) exige novo build E aumentar "version" no app.json (runtimeVersion = appVersion).
-name: Publicar atualização (preview)
+name: Publicar atualização (production)
 
 on:
   push:
@@ -13,4 +13,4 @@ jobs:
     name: Update
     type: update
     params:
-      branch: preview
+      branch: production
