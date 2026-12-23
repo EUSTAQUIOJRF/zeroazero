@@ -8,7 +8,10 @@
     "scheme": "zeroazero",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "br.app.zeroazero"
+      "bundleIdentifier": "br.app.zeroazero",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
